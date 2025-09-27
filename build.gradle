@@ -1,0 +1,55 @@
+plugins {
+    // Plugin básico de Java
+	id 'java'
+    // Plugin para aplicaciones Spring Boot
+	id 'org.springframework.boot' version '3.5.6'
+    // Plugin para la gestión automática de depende
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+// Nombre del grupo del proyecto (paquete base)
+group = 'pe.edu.idat'
+// Versión de tu aplicación
+version = '0.0.1-SNAPSHOT'
+// Descripción general
+description = 'Demo project for Spring Boot'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+configurations {
+    create("prom")
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-web-services'
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    // agregamos estas implementaciones //
+    implementation 'wsdl4j:wsdl4j'
+    implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.2'
+
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    prom "org.glassfish.jaxb:jaxb-xjc:4.0.5"
+}
+
+tasks.register('prom',JavaExec){
+    group = 'code generation'
+    description = 'Generated JAXB classes'
+    mainClass = 'com.sun.tools.xjc.Driver'
+    classpath = configurations.prom
+    args '-d','src/main/java',  "${project.projectDir}/src/main/resources/xsd/PromedioIdat.xsd"
+}
+
+tasks.named('compileJava'){
+    dependsOn tasks.named('prom')
+}
+tasks.named('test') {
+	useJUnitPlatform()
+}
